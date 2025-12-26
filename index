@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Việt Nam Văn Hóa - Khám phá Văn hóa & Tư vấn Du lịch AI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Be+Vietnam+Pro:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --primary-red: #C42127;
+            --primary-yellow: #F8B500;
+            --secondary-green: #2E8B57;
+            --secondary-brown: #8B4513;
+            --light-bg: #F5F5F5;
+            --white: #FFFFFF;
+            --text-dark: #333333;
+            --text-light: #666666;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background-color: var(--white);
+        }
+
+        /* Header Styles */
+        header {
+            background-color: var(--white);
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: var(--primary-red);
+        }
+
+        .logo i {
+            margin-right: 10px;
+            color: var(--primary-yellow);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin-left: 30px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: var(--primary-red);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            background: var(--primary-red);
+            bottom: -5px;
+            left: 0;
+            transition: width 0.3s;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background-color: var(--light-bg);
+            border-radius: 30px;
+            padding: 8px 15px;
+            width: 250px;
+        }
+
+        .search-box input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            padding: 5px 10px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .search-box button {
+            background: transparent;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1528181304800-259b08848526?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            color: var(--white);
+            padding: 150px 5% 100px;
+            text-align: center;
+            margin-top: 80px;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin: 0 auto 40px;
+            opacity: 0.9;
+        }
+
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-red);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: #a81c22;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(196, 33, 39, 0.2);
+        }
+
+        .btn-secondary {
+            background-color: var(--primary-yellow);
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e0a500;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(248, 181, 0, 0.2);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 80px 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--primary-red);
+            margin-bottom: 15px;
+        }
+
+        .section-title p {
+            color: var(--text-light);
+            max-width: 700px;
+            margin: 0 auto;
+            font-size: 1.2rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background-color: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-img {
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .feature-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .feature-card:hover .feature-img img {
+            transform: scale(1.05);
+        }
+
+        .feature-content {
+            padding: 25px;
+        }
+
+        .feature-content h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--text-dark);
+        }
+
+        .feature-content p {
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        .feature-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .tag {
+            background-color: var(--light-bg);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        /* Interactive Map Section */
+        .map-section {
+            padding: 80px 5%;
+            background-color: var(--light-bg);
+        }
+
+        .map-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        #vietnam-map {
+            height: 600px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .map-controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .map-btn {
+            padding: 10px 20px;
+            background-color: var(--white);
+            border: 2px solid var(--primary-red);
+            border-radius: 30px;
+            color: var(--primary-red);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .map-btn:hover, .map-btn.active {
+            background-color: var(--primary-red);
+            color: var(--white);
+        }
+
+        /* AI Advisor Section */
+        .ai-advisor {
+            padding: 80px 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .ai-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            align-items: flex-start;
+        }
+
+        .ai-info {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .ai-info h3 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: var(--primary-red);
+        }
+
+        .ai-info p {
+            margin-bottom: 20px;
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        .ai-features-list {
+            list-style: none;
+            margin-top: 30px;
+        }
+
+        .ai-features-list li {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .ai-features-list i {
+            color: var(--secondary-green);
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .ai-chat-container {
+            flex: 1;
+            min-width: 300px;
+            background-color: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .ai-chat-header {
+            background-color: var(--primary-red);
+            color: var(--white);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .ai-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--primary-yellow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.5rem;
+            color: var(--text-dark);
+        }
+
+        .ai-chat-body {
+            padding: 20px;
+            height: 350px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 15px;
+            border-radius: 20px;
+            line-height: 1.5;
+        }
+
+        .ai-message {
+            background-color: var(--light-bg);
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+
+        .user-message {
+            background-color: var(--primary-red);
+            color: var(--white);
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+
+        .ai-chat-input {
+            display: flex;
+            padding: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .ai-chat-input input {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+        }
+
+        .ai-chat-input button {
+            background-color: var(--primary-red);
+            color: var(--white);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            margin-left: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .ai-chat-input button:hover {
+            background-color: #a81c22;
+        }
+
+        /* Provinces Grid */
+        .provinces-section {
+            padding: 80px 5%;
+            background-color: var(--light-bg);
+        }
+
+        .provinces-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .provinces-filter {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .filter-btn {
+            padding: 10px 25px;
+            background-color: var(--white);
+            border: 2px solid #ddd;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            border-color: var(--primary-red);
+            background-color: var(--primary-red);
+            color: var(--white);
+        }
+
+        .provinces-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .province-card {
+            background-color: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+
+        .province-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .province-header {
+            height: 150px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .province-header img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .province-title {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            color: var(--white);
+            padding: 20px;
+        }
+
+        .province-content {
+            padding: 20px;
+        }
+
+        .province-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-red);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        /* Footer */
+        footer {
+            background-color: #222;
+            color: var(--white);
+            padding: 70px 5% 30px;
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-col h3 {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            color: var(--primary-yellow);
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 15px;
+        }
+
+        .footer-col ul li a {
+            color: #bbb;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-col ul li a:hover {
+            color: var(--primary-yellow);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: #333;
+            border-radius: 50%;
+            color: var(--white);
+            transition: background-color 0.3s;
+        }
+
+        .social-links a:hover {
+            background-color: var(--primary-red);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            margin-top: 50px;
+            border-top: 1px solid #444;
+            color: #bbb;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 1024px) {
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+
+            nav li {
+                margin-left: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            nav ul {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background-color: var(--white);
+                flex-direction: column;
+                padding: 20px;
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            }
+
+            nav ul.active {
+                display: flex;
+            }
+
+            nav li {
+                margin: 10px 0;
+                margin-left: 0;
+            }
+
+            .search-box {
+                width: 200px;
+            }
+
+            .hero {
+                padding: 120px 5% 80px;
+            }
+
+            .hero h1 {
+                font-size: 2.3rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .btn {
+                padding: 12px 25px;
+                font-size: 1rem;
+            }
+
+            .section-title h2 {
+                font-size: 2rem;
+            }
+
+            #vietnam-map {
+                height: 400px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .search-box {
+                width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <i class="fas fa-landmark"></i>
+                <span>Việt Nam Văn Hóa</span>
+            </div>
+
+            <div class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <nav>
+                <ul id="mainNav">
+                    <li><a href="#home">Trang chủ</a></li>
+                    <li><a href="#explore">Khám phá</a></li>
+                    <li><a href="#map">Bản đồ</a></li>
+                    <li><a href="#ai">AI Advisor</a></li>
+                    <li><a href="#provinces">Tỉnh thành</a></li>
+                    <li><a href="#community">Cộng đồng</a></li>
+                </ul>
+            </nav>
+
+            <div class="search-box">
+                <input type="text" placeholder="Tìm kiếm văn hóa, địa điểm...">
+                <button><i class="fas fa-search"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <h1>Khám phá Văn hóa Việt Nam</h1>
+        <p>Trải nghiệm 34 tỉnh thành với bản đồ tương tác và tư vấn du lịch thông minh bằng AI. Tìm hiểu di sản, lễ hội, ẩm thực và lập kế hoạch hành trình hoàn hảo.</p>
+        <div class="hero-buttons">
+            <button class="btn btn-primary"><i class="fas fa-map-marked-alt"></i> Khám phá Bản đồ</button>
+            <button class="btn btn-secondary"><i class="fas fa-robot"></i> Trò chuyện với AI</button>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="section-title">
+            <h2>Khám phá Đa dạng Văn hóa</h2>
+            <p>Từ di sản UNESCO đến ẩm thực đường phố, khám phá vẻ đẹp văn hóa Việt Nam qua 4 vùng miền đặc trưng</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-img">
+                    <img src="https://images.unsplash.com/photo-1583417319070-4a69db38a482?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Di sản Văn hóa">
+                </div>
+                <div class="feature-content">
+                    <h3>Di sản UNESCO</h3>
+                    <p>Khám phá 8 di sản thế giới được UNESCO công nhận tại Việt Nam, từ Vịnh Hạ Long đến Phố cổ Hội An.</p>
+                    <div class="feature-tags">
+                        <span class="tag">Vịnh Hạ Long</span>
+                        <span class="tag">Phố cổ Hội An</span>
+                        <span class="tag">Cố đô Huế</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-img">
+                    <img src="https://images.unsplash.com/photo-1552465011-b4e30bf7349d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Lễ hội Truyền thống">
+                </div>
+                <div class="feature-content">
+                    <h3>Lễ hội Truyền thống</h3>
+                    <p>Hơn 7,966 lễ hội dân gian trải dài khắp cả nước, đậm đà bản sắc văn hóa từng vùng miền.</p>
+                    <div class="feature-tags">
+                        <span class="tag">Chợ tình</span>
+                        <span class="tag">Đua ghe ngo</span>
+                        <span class="tag">Hội Gióng</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-img">
+                    <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Ẩm thực Đặc sản">
+                </div>
+                <div class="feature-content">
+                    <h3>Ẩm thực Đặc sản</h3>
+                    <p>Hơn 3,000 món ăn đặc trưng theo vùng miền, từ phở Hà Nội đến bánh xèo miền Trung.</p>
+                    <div class="feature-tags">
+                        <span class="tag">Phở</span>
+                        <span class="tag">Bánh mì</span>
+                        <span class="tag">Cao lầu</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Map Section -->
+    <section class="map-section" id="map">
+        <div class="section-title">
+            <h2>Bản đồ Tương tác 34 Tỉnh thành</h2>
+            <p>Khám phá văn hóa Việt Nam qua bản đồ cảm ứng đa điểm. Chạm vào từng tỉnh để xem thông tin chi tiết.</p>
+        </div>
+
+        <div class="map-container">
+            <div id="vietnam-map"></div>
+
+            <div class="map-controls">
+                <button class="map-btn active" data-layer="heritage">Di sản Văn hóa</button>
+                <button class="map-btn" data-layer="festival">Lễ hội</button>
+                <button class="map-btn" data-layer="cuisine">Ẩm thực</button>
+                <button class="map-btn" data-layer="craft">Làng nghề</button>
+                <button class="map-btn" data-layer="all">Tất cả</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Advisor Section -->
+    <section class="ai-advisor" id="ai">
+        <div class="section-title">
+            <h2>AI Travel Advisor</h2>
+            <p>Trợ lý du lịch thông minh giúp bạn lên kế hoạch hành trình hoàn hảo dựa trên sở thích và ngân sách</p>
+        </div>
+
+        <div class="ai-container">
+            <div class="ai-info">
+                <h3>Trợ lý Du lịch Thông minh</h3>
+                <p>AI Travel Advisor của chúng tôi sử dụng công nghệ học máy tiên tiến để phân tích sở thích, ngân sách và thời gian của bạn, từ đó đề xuất hành trình du lịch tối ưu.</p>
+
+                <ul class="ai-features-list">
+                    <li><i class="fas fa-check-circle"></i> Lên lịch trình thông minh theo ngân sách</li>
+                    <li><i class="fas fa-check-circle"></i> Đề xuất điểm đến dựa trên sở thích cá nhân</li>
+                    <li><i class="fas fa-check-circle"></i> Dự báo thời tiết và tình hình du lịch</li>
+                    <li><i class="fas fa-check-circle"></i> Phiên dịch tiếng địa phương tự động</li>
+                    <li><i class="fas fa-check-circle"></i> Kết nối với dịch vụ du lịch địa phương</li>
+                </ul>
+
+                <button class="btn btn-primary" style="margin-top: 20px;">
+                    <i class="fas fa-calendar-alt"></i> Lập lịch trình ngay
+                </button>
+            </div>
+
+            <div class="ai-chat-container">
+                <div class="ai-chat-header">
+                    <div class="ai-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div>
+                        <h4>VietNam AI Advisor</h4>
+                        <p>Đang trực tuyến</p>
+                    </div>
+                </div>
+
+                <div class="ai-chat-body" id="chatBody">
+                    <div class="message ai-message">
+                        Xin chào! Tôi là AI Advisor, trợ lý du lịch thông minh của bạn. Tôi có thể giúp gì cho hành trình khám phá văn hóa Việt Nam của bạn?
+                    </div>
+                    <div class="message user-message">
+                        Tôi muốn khám phá văn hóa miền Bắc với ngân sách 5 triệu trong 3 ngày.
+                    </div>
+                    <div class="message ai-message">
+                        Tuyệt vời! Tôi đề xuất hành trình Hà Nội - Ninh Bình. Bạn có thể tham quan Phố cổ Hà Nội, Văn Miếu, và di chuyển đến Ninh Bình để khám phá Tràng An, chùa Bái Đính.
+                    </div>
+                </div>
+
+                <div class="ai-chat-input">
+                    <input type="text" id="chatInput" placeholder="Nhập câu hỏi về du lịch văn hóa...">
+                    <button id="sendMessageBtn"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Provinces Grid -->
+    <section class="provinces-section" id="provinces">
+        <div class="provinces-container">
+            <div class="section-title">
+                <h2>34 Tỉnh thành Việt Nam</h2>
+                <p>Khám phá văn hóa đặc trưng của từng tỉnh thành sau sáp nhập</p>
+            </div>
+
+            <div class="provinces-filter">
+                <button class="filter-btn active" data-region="all">Tất cả</button>
+                <button class="filter-btn" data-region="north">Miền Bắc</button>
+                <button class="filter-btn" data-region="central">Miền Trung</button>
+                <button class="filter-btn" data-region="south">Miền Nam</button>
+                <button class="filter-btn" data-region="highlands">Tây Nguyên</button>
+            </div>
+
+            <div class="provinces-grid" id="provincesGrid">
+                <!-- Provinces will be loaded by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>Việt Nam Văn Hóa</h3>
+                <p>Nền tảng khám phá văn hóa Việt Nam toàn diện với công nghệ AI và bản đồ tương tác.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                    <a href="#"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h3>Vùng miền</h3>
+                <ul>
+                    <li><a href="#">Miền Bắc (25 tỉnh)</a></li>
+                    <li><a href="#">Miền Trung (19 tỉnh)</a></li>
+                    <li><a href="#">Miền Nam (19 tỉnh)</a></li>
+                    <li><a href="#">Tây Nguyên (5 tỉnh)</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Dịch vụ</h3>
+                <ul>
+                    <li><a href="#">AI Travel Advisor</a></li>
+                    <li><a href="#">Lập lịch trình thông minh</a></li>
+                    <li><a href="#">Tour ảo 360 độ</a></li>
+                    <li><a href="#">Đặt vé & Khách sạn</a></li>
+                    <li><a href="#">Cẩm nang du lịch</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Tải ứng dụng</h3>
+                <p>Tải ứng dụng di động để khám phá văn hóa Việt Nam mọi lúc, mọi nơi.</p>
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-primary" style="margin-bottom: 10px; width: 100%;">
+                        <i class="fab fa-google-play"></i> Google Play
+                    </button>
+                    <button class="btn btn-secondary" style="width: 100%;">
+                        <i class="fab fa-app-store"></i> App Store
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2023 Việt Nam Văn Hóa. Tất cả các quyền được bảo lưu.</p>
+            <p>Đây là website demo cho mục đích trình diễn.</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Mobile Menu Toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            document.getElementById('mainNav').classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('#mainNav a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mainNav').classList.remove('active');
+            });
+        });
+
+        // Initialize Map
+        var map = L.map('vietnam-map').setView([16.0, 106.0], 6);
+
+        // Add tile layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // Sample provinces data (in a real app, this would come from an API)
+        const provinces = [
+            { name: "Hà Nội", lat: 21.0285, lng: 105.8542, region: "north", heritage: 5, festivals: 12, cuisine: 8 },
+            { name: "Hải Phòng", lat: 20.8449, lng: 106.6881, region: "north", heritage: 2, festivals: 8, cuisine: 6 },
+            { name: "Quảng Ninh", lat: 21.0064, lng: 107.2925, region: "north", heritage: 3, festivals: 6, cuisine: 5 },
+            { name: "Thừa Thiên Huế", lat: 16.4637, lng: 107.5909, region: "central", heritage: 4, festivals: 10, cuisine: 7 },
+            { name: "Đà Nẵng", lat: 16.0544, lng: 108.2022, region: "central", heritage: 2, festivals: 5, cuisine: 6 },
+            { name: "Quảng Nam", lat: 15.5394, lng: 108.0191, region: "central", heritage: 3, festivals: 7, cuisine: 5 },
+            { name: "TP Hồ Chí Minh", lat: 10.8231, lng: 106.6297, region: "south", heritage: 3, festivals: 9, cuisine: 9 },
+            { name: "Cần Thơ", lat: 10.0452, lng: 105.7469, region: "south", heritage: 1, festivals: 6, cuisine: 7 },
+            { name: "An Giang", lat: 10.5216, lng: 105.1259, region: "south", heritage: 2, festivals: 5, cuisine: 6 },
+            { name: "Đắk Lắk", lat: 12.7106, lng: 108.2378, region: "highlands", heritage: 1, festivals: 4, cuisine: 5 },
+            { name: "Lâm Đồng", lat: 11.9404, lng: 108.4587, region: "highlands", heritage: 2, festivals: 5, cuisine: 6 }
+        ];
+
+        // Add markers for each province
+        provinces.forEach(province => {
+            // Custom icon based on region
+            let iconColor;
+            switch(province.region) {
+                case 'north': iconColor = '#C42127'; break;
+                case 'central': iconColor = '#F8B500'; break;
+                case 'south': iconColor = '#2E8B57'; break;
+                case 'highlands': iconColor = '#8B4513'; break;
+                default: iconColor = '#333';
+            }
+
+            const customIcon = L.divIcon({
+                className: 'custom-marker',
+                html: `<div style="background-color: ${iconColor}; width: 12px; height: 12px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 5px rgba(0,0,0,0.5);"></div>`,
+                iconSize: [16, 16],
+                iconAnchor: [8, 8]
+            });
+
+            const marker = L.marker([province.lat, province.lng], { icon: customIcon })
+                .addTo(map)
+                .bindPopup(`
+                    <h3 style="margin: 0 0 10px; color: ${iconColor}">${province.name}</h3>
+                    <p><strong>Vùng:</strong> ${getRegionName(province.region)}</p>
+                    <p><strong>Di sản:</strong> ${province.heritage}</p>
+                    <p><strong>Lễ hội:</strong> ${province.festivals}</p>
+                    <p><strong>Đặc sản:</strong> ${province.cuisine} món</p>
+                    <button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.9rem; margin-top: 10px;">Khám phá</button>
+                `);
+        });
+
+        // Map layer controls
+        document.querySelectorAll('.map-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active class from all buttons
+                document.querySelectorAll('.map-btn').forEach(b => b.classList.remove('active'));
+                // Add active class to clicked button
+                this.classList.add('active');
+
+                // In a real app, this would filter map layers
+                const layer = this.getAttribute('data-layer');
+                alert(`Đang hiển thị lớp bản đồ: ${layer}`);
+            });
+        });
+
+        // Province filter functionality
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active class from all buttons
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                // Add active class to clicked button
+                this.classList.add('active');
+
+                // Filter provinces
+                const region = this.getAttribute('data-region');
+                filterProvinces(region);
+            });
+        });
+
+        // Function to filter provinces by region
+        function filterProvinces(region) {
+            const provincesGrid = document.getElementById('provincesGrid');
+            provincesGrid.innerHTML = '';
+
+            const filteredProvinces = region === 'all'
+                ? provinces
+                : provinces.filter(p => p.region === region);
+
+            filteredProvinces.forEach(province => {
+                const provinceCard = document.createElement('div');
+                provinceCard.className = 'province-card';
+                provinceCard.innerHTML = `
+                    <div class="province-header">
+                        <img src="https://images.unsplash.com/photo-1552465011-b4e30bf7349d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=60" alt="${province.name}">
+                        <div class="province-title">
+                            <h3>${province.name}</h3>
+                            <p>${getRegionName(province.region)}</p>
+                        </div>
+                    </div>
+                    <div class="province-content">
+                        <div class="province-stats">
+                            <div class="stat">
+                                <div class="stat-value">${province.heritage}</div>
+                                <div class="stat-label">Di sản</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">${province.festivals}</div>
+                                <div class="stat-label">Lễ hội</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">${province.cuisine}</div>
+                                <div class="stat-label">Đặc sản</div>
+                            </div>
+                        </div>
+                        <p>Khám phá văn hóa đặc trưng của ${province.name} với di sản, lễ hội và ẩm thực độc đáo.</p>
+                        <button class="btn btn-primary" style="width: 100%; padding: 10px; margin-top: 10px;">
+                            <i class="fas fa-map-marker-alt"></i> Khám phá ngay
+                        </button>
+                    </div>
+                `;
+                provincesGrid.appendChild(provinceCard);
+            });
+        }
+
+        // Initial load of provinces
+        filterProvinces('all');
+
+        // Helper function to get region name
+        function getRegionName(region) {
+            switch(region) {
+                case 'north': return 'Miền Bắc';
+                case 'central': return 'Miền Trung';
+                case 'south': return 'Miền Nam';
+                case 'highlands': return 'Tây Nguyên';
+                default: return 'Toàn quốc';
+            }
+        }
+
+        // AI Chat functionality
+        const chatInput = document.getElementById('chatInput');
+        const sendMessageBtn = document.getElementById('sendMessageBtn');
+        const chatBody = document.getElementById('chatBody');
+
+        sendMessageBtn.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // Add user message
+            const userMessage = document.createElement('div');
+            userMessage.className = 'message user-message';
+            userMessage.textContent = message;
+            chatBody.appendChild(userMessage);
+
+            // Clear input
+            chatInput.value = '';
+
+            // Scroll to bottom
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            // Simulate AI response after delay
+            setTimeout(() => {
+                const aiResponses = [
+                    "Tôi hiểu bạn quan tâm đến " + message + ". Dựa trên điều đó, tôi đề xuất bạn nên khám phá các di sản văn hóa ở miền Bắc như Vịnh Hạ Long, Tam Cốc - Bích Động.",
+                    "Thông tin thú vị! Tôi có thể giúp bạn lên lịch trình chi tiết cho chuyến đi khám phá văn hóa này. Bạn muốn đi trong bao lâu?",
+                    "Dựa trên sở thích của bạn, tôi đề xuất tham quan các làng nghề truyền thống như gốm Bát Tràng, lụa Vạn Phúc để trải nghiệm văn hóa địa phương.",
+                    "Tôi có thể giúp bạn tìm các lễ hội đang diễn ra trong thời gian bạn dự định đi du lịch. Bạn muốn đi vào mùa nào?",
+                    "Để trải nghiệm ẩm thực địa phương, tôi đề xuất các món đặc sản như phở Hà Nội, bún chả, bánh cuốn Thanh Trì."
+                ];
+
+                const randomResponse = aiResponses[Math.floor(Math.random() * aiResponses.length)];
+
+                const aiMessage = document.createElement('div');
+                aiMessage.className = 'message ai-message';
+                aiMessage.textContent = randomResponse;
+                chatBody.appendChild(aiMessage);
+
+                // Scroll to bottom
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }, 1000);
+        }
+
+        // Search functionality
+        document.querySelector('.search-box button').addEventListener('click', performSearch);
+        document.querySelector('.search-box input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') performSearch();
+        });
+
+        function performSearch() {
+            const query = document.querySelector('.search-box input').value;
+            if (query.trim()) {
+                alert(`Đang tìm kiếm: ${query}. Trong phiên bản đầy đủ, kết quả sẽ hiển thị tại đây.`);
+            }
+        }
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Hero buttons functionality
+        document.querySelectorAll('.hero-buttons .btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (this.classList.contains('btn-primary')) {
+                    // Map button
+                    document.querySelector('#map').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    // AI button
+                    document.querySelector('#ai').scrollIntoView({ behavior: 'smooth' });
+                    chatInput.focus();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
